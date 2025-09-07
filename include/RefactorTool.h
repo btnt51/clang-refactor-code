@@ -17,6 +17,7 @@ public:
     // Мы проверяем тип совпадения по bind-именам и применяем рефакторинг.
     virtual void run(const clang::ast_matchers::MatchFinder::MatchResult &Result) override;
 
+    ~RefactorHandler() override;
 private:
 
     // 1. Невиртуальные деструкторы
@@ -36,6 +37,8 @@ private:
 private:
     clang::Rewriter &Rewrite;
     std::unordered_set<unsigned> virtualDtorLocations; // Для хранения позиций деструкторов, к которым уже добавлен virtual
+    std::unordered_set<unsigned> overrideMethodLocations; // Для хранения позиций метода, к которым уже добавлен override
+    std::unordered_set<unsigned> forRangeVarLocations; // Для хранения позиций метода, к которым уже добавлен override
 };
 
 class ComplexConsumer : public clang::ASTConsumer {
@@ -44,6 +47,7 @@ public:
     explicit ComplexConsumer(clang::Rewriter &Rewrite);
     // Метод HandleTranslationUnit вызывается для каждого файла.
     void HandleTranslationUnit(clang::ASTContext &Context) override;
+    ~ComplexConsumer() override;
 private:
     RefactorHandler Handler;           // Обработчик матчеров.
     clang::ast_matchers::MatchFinder Finder;            // MatchFinder для поиска узлов AST.
